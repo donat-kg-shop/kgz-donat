@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b50">
+<title>KGZ DONAT — Free Fire</title>
+<style>
+:root{--navy:#101b50;--blue:#3548ef;--cyan:#51caff;--ink:#172044;--muted:#6e7897;--bg:#f4f6ff;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(130deg,#101b50,#273fe0);color:white;padding:25px 18px 34px;border-radius:0 0 28px 28px}
+.wrap{max-width:900px;margin:auto} .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:#fff;color:#263bd6;display:grid;place-items:center;font-weight:900;font-size:23px}
+h1{font-size:25px;margin:0}header p{color:#dce2ff;margin:7px 0 0;font-size:14px}
+main{max-width:900px;margin:-12px auto 40px;padding:0 14px}
+.toolbar{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}
+.tab{border:0;border-radius:999px;padding:11px 17px;background:#e4e9ff;color:#24316e;font-weight:700;cursor:pointer}
+.tab.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid #e8ebf8;border-radius:18px;padding:16px;box-shadow:0 5px 18px #17265c0a;display:flex;flex-direction:column;min-height:150px}
+.gem{font-size:27px}.name{font-weight:800;font-size:17px;margin:9px 0 5px}.sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}.price{font-size:20px;font-weight:900}
+.order{border:0;border-radius:12px;background:var(--blue);color:white;padding:11px 14px;font-weight:800;cursor:pointer}
+.order:active,.tab:active{transform:scale(.98)}
+.note{margin:16px 2px;padding:14px;background:#e9efff;border-radius:14px;color:#46527e;font-size:13px;line-height:1.45}
+footer{text-align:center;color:#8a91aa;font-size:12px;padding:18px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}header{padding:30px 24px 42px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><div class="logo">KG</div><div><h1>KGZ DONAT 💎</h1><p>Пополнение Free Fire • Кыргызстан</p></div></div>
+</div></header>
+<main>
+ <div class="toolbar">
+  <button class="tab active" data-kind="all">Все товары</button>
+  <button class="tab" data-kind="diamonds">Алмазы</button>
+  <button class="tab" data-kind="vouchers">Ваучеры</button>
+ </div>
+ <section class="grid" id="catalog"></section>
+ <div class="note">💬 Нажми «Заказать», укажи свой ID игрока. Откроется Telegram с готовым сообщением для <b>@ISAGI_KGZ</b>. Проверь заказ и нажми «Отправить».</div>
+ <footer>KGZ DONAT • Цены указаны в сомах</footer>
+</main>
+<script>
+const products = [
+ {name:"110 алмазов",price:86,kind:"diamonds",emoji:"💎"},
+ {name:"341 алмаз",price:265,kind:"diamonds",emoji:"💎"},
+ {name:"572 алмаза",price:431,kind:"diamonds",emoji:"💎"},
+ {name:"1166 алмазов",price:857,kind:"diamonds",emoji:"💎"},
+ {name:"2398 алмазов",price:1702,kind:"diamonds",emoji:"💎"},
+ {name:"6160 алмазов",price:4313,kind:"diamonds",emoji:"💎"},
+ {name:"Ваучер лайт",price:40,kind:"vouchers",emoji:"🎟️"},
+ {name:"Ваучер на неделю",price:169,kind:"vouchers",emoji:"🎟️"},
+ {name:"Ваучер на месяц",price:610,kind:"vouchers",emoji:"🎟️"}
+];
+const catalog=document.getElementById('catalog');
+function render(kind='all'){
+ catalog.innerHTML='';
+ products.filter(p=>kind==='all'||p.kind===kind).forEach(p=>{
+  const card=document.createElement('article');card.className='card';
+  card.innerHTML=`<div class="gem">${p.emoji}</div><div class="name">${p.name}</div><div class="sub">${p.kind==='diamonds'?'Пополнение Free Fire':'Подписка Free Fire'}</div><div class="bottom"><div class="price">${p.price} сом</div><button class="order">Заказать</button></div>`;
+  card.querySelector('button').addEventListener('click',()=>{
+   const uid=prompt('Введи свой ID игрока Free Fire:');
+   if(uid===null)return;
+   if(!uid.trim()){alert('Пожалуйста, укажи ID игрока.');return;}
+   const nickname=prompt('Ник в игре (необязательно):')||'Не указан';
+   const message=`Здравствуйте! Хочу заказать в KGZ DONAT:\nТовар: ${p.name}\nЦена: ${p.price} сом\nID игрока: ${uid.trim()}\nНик: ${nickname.trim()||'Не указан'}`;
+   window.location.href='https://t.me/ISAGI_KGZ?text='+encodeURIComponent(message);
+  });
+  catalog.appendChild(card);
+ });
+}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');render(btn.dataset.kind);
+}));
+render();
+</script>
+</body></html>
