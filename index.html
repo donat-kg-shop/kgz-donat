@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b50">
+<title>KGZ DONAT — Free Fire</title>
+<style>
+:root{
+  --navy:#101b50;
+  --blue:#3548ef;
+  --cyan:#51caff;
+  --ink:#172044;
+  --muted:#6e7897;
+  --bg:#f4f6ff;
+  --white:#fff;
+  --danger:#d92d20;
+  --border:#e4e8f7;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(130deg,#101b50,#273fe0);color:white;padding:25px 18px 34px;border-radius:0 0 28px 28px}
+.wrap{max-width:900px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:15px;background:#fff;color:#263bd6;display:grid;place-items:center;font-weight:900;font-size:23px}
+h1{font-size:25px;margin:0}
+header p{color:#dce2ff;margin:7px 0 0;font-size:14px}
+main{max-width:900px;margin:-12px auto 40px;padding:0 14px}
+.toolbar{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}
+.tab{border:0;border-radius:999px;padding:11px 17px;background:#e4e9ff;color:#24316e;font-weight:700;cursor:pointer}
+.tab.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid #e8ebf8;border-radius:18px;padding:16px;box-shadow:0 5px 18px #17265c0a;display:flex;flex-direction:column;min-height:150px}
+.gem{font-size:27px}
+.name{font-weight:800;font-size:17px;margin:9px 0 5px}
+.sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.price{font-size:20px;font-weight:900}
+.order{border:0;border-radius:12px;background:var(--blue);color:white;padding:11px 14px;font-weight:800;cursor:pointer}
+.order:active,.tab:active,.btn-submit:active{transform:scale(.98)}
+.note{margin:16px 2px;padding:14px;background:#e9efff;border-radius:14px;color:#46527e;font-size:13px;line-height:1.45}
+footer{text-align:center;color:#8a91aa;font-size:12px;padding:18px}
+
+/* Красивое окно оформления заказа вместо серого prompt */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(12,18,46,0.62);
+  backdrop-filter:blur(4px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:100;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:100%;
+  max-width:420px;
+  background:var(--white);
+  border-radius:22px;
+  padding:20px;
+  box-shadow:0 18px 45px rgba(16,27,80,0.28);
+  animation:popIn .16s ease-out;
+}
+@keyframes popIn{
+  from{opacity:0;transform:translateY(10px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.modal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-title{font-size:19px;font-weight:900;margin:0;color:var(--ink)}
+.modal-close{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  border:0;
+  background:#eef2ff;
+  color:var(--ink);
+  font-size:18px;
+  font-weight:700;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.selected-box{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#f3f6ff;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:16px;
+}
+.selected-pack{font-weight:800;font-size:15px}
+.selected-price{font-weight:900;font-size:17px;color:var(--blue)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.field input{
+  width:100%;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1.5px solid #d5dcf2;
+  background:#f9faff;
+  color:var(--ink);
+  font-size:15px;
+  outline:none;
+}
+.field input:focus{
+  border-color:var(--blue);
+  background:#fff;
+}
+.field-error{
+  color:var(--danger);
+  font-size:12px;
+  font-weight:700;
+  margin-top:6px;
+  min-height:16px;
+}
+.btn-submit{
+  width:100%;
+  border:0;
+  border-radius:14px;
+  background:linear-gradient(135deg,#273fe0,#3548ef);
+  color:#fff;
+  padding:13px 16px;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  margin-top:4px;
+}
+.modal-hint{
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+  margin-top:10px;
+  line-height:1.4;
+}
+
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  header{padding:30px 24px 42px}
+  h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><div class="logo">KG</div><div><h1>KGZ DONAT 💎</h1><p>Пополнение Free Fire • Кыргызстан</p></div></div>
+</div></header>
+<main>
+ <div class="toolbar">
+  <button class="tab active" data-kind="all">Все товары</button>
+  <button class="tab" data-kind="diamonds">Алмазы</button>
+  <button class="tab" data-kind="vouchers">Ваучеры</button>
+ </div>
+ <section class="grid" id="catalog"></section>
+ <div class="note">💬 Нажми «Заказать», укажи свой ID игрока. Откроется Telegram с готовым сообщением для <b>@ISAGI_KGZ</b>. Проверь заказ и нажми «Отправить».</div>
+ <footer>KGZ DONAT • Цены указаны в сомах</footer>
+</main>
+
+<!-- Модальное окно заказа -->
+<div class="modal-backdrop" id="orderModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-top">
+      <h2 class="modal-title" id="modalTitle">Оформление заказа</h2>
+      <button type="button" class="modal-close" id="closeModal" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div class="selected-box">
+      <div class="selected-pack" id="modalPackName">💎 110 алмазов</div>
+      <div class="selected-price" id="modalPackPrice">86 сом</div>
+    </div>
+
+    <form id="orderForm" novalidate>
+      <div class="field">
+        <label for="uidInput">ID игрока Free Fire *</label>
+        <input type="text" id="uidInput" inputmode="numeric" placeholder="Например: 1234567890" autocomplete="off">
+        <div class="field-error" id="uidError"></div>
+      </div>
+
+      <div class="field">
+        <label for="nickInput">Ник в игре (необязательно)</label>
+        <input type="text" id="nickInput" placeholder="Например: KGZ_PRO" autocomplete="off">
+      </div>
+
+      <button type="submit" class="btn-submit">Перейти в Telegram для оплаты</button>
+      <div class="modal-hint">Откроется чат с <b>@ISAGI_KGZ</b> и готовыми данными заказа</div>
+    </form>
+  </div>
+</div>
+
+<script>
+const products = [
+ {name:"110 алмазов",price:86,kind:"diamonds",emoji:"💎"},
+ {name:"341 алмаз",price:265,kind:"diamonds",emoji:"💎"},
+ {name:"572 алмаза",price:431,kind:"diamonds",emoji:"💎"},
+ {name:"1166 алмазов",price:857,kind:"diamonds",emoji:"💎"},
+ {name:"2398 алмазов",price:1702,kind:"diamonds",emoji:"💎"},
+ {name:"6160 алмазов",price:4313,kind:"diamonds",emoji:"💎"},
+ {name:"Ваучер лайт",price:40,kind:"vouchers",emoji:"🎟️"},
+ {name:"Ваучер на неделю",price:169,kind:"vouchers",emoji:"🎟️"},
+ {name:"Ваучер на месяц",price:610,kind:"vouchers",emoji:"🎟️"}
+];
+
+const catalog = document.getElementById('catalog');
+const modal = document.getElementById('orderModal');
+const closeModalBtn = document.getElementById('closeModal');
+const orderForm = document.getElementById('orderForm');
+const uidInput = document.getElementById('uidInput');
+const nickInput = document.getElementById('nickInput');
+const uidError = document.getElementById('uidError');
+const modalPackName = document.getElementById('modalPackName');
+const modalPackPrice = document.getElementById('modalPackPrice');
+
+let currentProduct = null;
+
+function openModal(product) {
+  currentProduct = product;
+  modalPackName.textContent = `${product.emoji} ${product.name}`;
+  modalPackPrice.textContent = `${product.price} сом`;
+  uidInput.value = '';
+  nickInput.value = '';
+  uidError.textContent = '';
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  setTimeout(() => uidInput.focus(), 60);
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  currentProduct = null;
+}
+
+closeModalBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+});
+
+orderForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!currentProduct) return;
+
+  const uid = uidInput.value.trim();
+  if (!uid) {
+    uidError.textContent = 'Пожалуйста, укажи свой ID игрока Free Fire.';
+    uidInput.focus();
+    return;
+  }
+
+  uidError.textContent = '';
+  const nickname = nickInput.value.trim() || 'Не указан';
+  const message =
+    `Здравствуйте! Хочу заказать в KGZ DONAT:\n` +
+    `Товар: ${currentProduct.name}\n` +
+    `Цена: ${currentProduct.price} сом\n` +
+    `ID игрока: ${uid}\n` +
+    `Ник: ${nickname}`;
+
+  window.location.href = 'https://t.me/ISAGI_KGZ?text=' + encodeURIComponent(message);
+});
+
+function render(kind = 'all') {
+  catalog.innerHTML = '';
+  products
+    .filter(p => kind === 'all' || p.kind === kind)
+    .forEach(p => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML =
+        `<div class="gem">${p.emoji}</div>` +
+        `<div class="name">${p.name}</div>` +
+        `<div class="sub">${p.kind === 'diamonds' ? 'Пополнение Free Fire' : 'Подписка Free Fire'}</div>` +
+        `<div class="bottom"><div class="price">${p.price} сом</div><button type="button" class="order">Заказать</button></div>`;
+      card.querySelector('button').addEventListener('click', () => openModal(p));
+      catalog.appendChild(card);
+    });
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.kind);
+  });
+});
+
+render();
+</script>
+</body>
+  </html>
+  
